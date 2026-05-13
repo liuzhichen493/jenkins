@@ -1,0 +1,16 @@
+#!/bin/bash
+
+
+build() {
+  cd RuoYi-Vue/ 
+  mvn clean package -Dmaven.test.skip=true
+}
+
+deploy() {
+  ssh root@10.0.0.102 "rm -rf /data/* && pgrep -f ruoyi-admin.jar && pkill -9 -f ruoyi-admin.jar"
+  scp ruoyi-admin/target/ruoyi-admin.jar root@10.0.0.102:/data
+  ssh root@10.0.0.102 "nohup java -jar /data/ruoyi-admin.jar &>/dev/null &"&
+}
+
+build
+deploy
